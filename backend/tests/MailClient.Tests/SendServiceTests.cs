@@ -260,7 +260,7 @@ public sealed class SendServiceTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task ReceiptSmtpClient_RequestsDsnOnlyWhenAdvertised_AndAlwaysSends(bool advertisesDsn)
+    public async Task ReceiptSendRequest_RequestsDsnOnlyWhenAdvertised_AndAlwaysSends(bool advertisesDsn)
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
@@ -272,10 +272,10 @@ public sealed class SendServiceTests
         message.Subject = "Receipt";
         message.Body = new TextPart("plain") { Text = "body" };
 
-        using (var client = new ReceiptSmtpClient())
+        using (var client = new MailKit.Net.Smtp.SmtpClient())
         {
             await client.ConnectAsync("127.0.0.1", port, MailKit.Security.SecureSocketOptions.None);
-            await client.SendAsync(message);
+            await client.SendAsync(ReceiptSendRequest.Create(message));
             await client.DisconnectAsync(true);
         }
 

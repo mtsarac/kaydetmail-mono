@@ -63,7 +63,7 @@ public class MailConnectionHelper(
         CancellationToken cancellationToken,
         AuthenticationMethod authenticationMethod = AuthenticationMethod.Password)
     {
-        using var client = new ReceiptSmtpClient { Timeout = OperationTimeoutMs };
+        using var client = new SmtpClient { Timeout = OperationTimeoutMs };
         return await RunAsync(client, endpoint, username, password, operation,
             (service, ct) => action((SmtpClient)service, ct), cancellationToken, authenticationMethod);
     }
@@ -138,9 +138,11 @@ public class MailConnectionHelper(
     };
 }
 
-/// <summary>Requests a success/failure DSN for every recipient whenever the server advertises DSN; otherwise sends plainly.</summary>
-public sealed class ReceiptSmtpClient : SmtpClient
+/// <summary>Builds a send request that asks for a success/failure DSN per recipient; MailKit applies it only when the server advertises DSN.</summary>
+public static class ReceiptSendRequest
 {
-    protected override DeliveryStatusNotification? GetDeliveryStatusNotifications(MimeKit.MimeMessage message, MimeKit.MailboxAddress mailbox) =>
-        Capabilities.HasFlag(SmtpCapabilities.Dsn) ? DeliveryStatusNotification.Success | DeliveryStatusNotification.Failure : null;
+    public static SmtpSendRequest Create(MimeKit.MimeMessage message) => new(message)
+    {
+        DeliveryStatusNotifications = DeliveryStatusNotification.Success | DeliveryStatusNotification.Failure
+    };
 }

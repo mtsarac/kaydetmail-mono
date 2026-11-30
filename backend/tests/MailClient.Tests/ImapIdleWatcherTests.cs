@@ -30,7 +30,7 @@ public sealed class ImapIdleWatcherTests
             services.GetRequiredService<IServiceScopeFactory>(),
             new MailConnectionHelper(new OutboundHostValidator(new SystemDnsResolver()), NullLogger<MailConnectionHelper>.Instance),
             new NoopScheduler(),
-            new ImapIdleOptions { Enabled = false },
+            new MailClient.Infrastructure.Sync.ImapIdleOptions { Enabled = false },
             NullLogger<ImapIdleWatcher>.Instance);
 
         await watcher.StartAsync(CancellationToken.None);

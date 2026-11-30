@@ -5,7 +5,7 @@ using MimeKit;
 namespace MailClient.Infrastructure.Email;
 
 public sealed record RemoteSummary(
-    uint Size,
+    long Size,
     bool IsSeen,
     bool IsAnswered,
     bool IsFlagged,
@@ -196,7 +196,7 @@ public sealed class MailKitRemoteMailFolder(IMailFolder folder, Func<string, Can
             cancellationToken);
         return summaries.ToDictionary(
             summary => summary.UniqueId.Id,
-            summary => summary.Size is uint size
+            summary => summary.Size is long size
                 ? (RemoteSummary?)new RemoteSummary(
                     size,
                     summary.Flags?.HasFlag(MessageFlags.Seen) == true,

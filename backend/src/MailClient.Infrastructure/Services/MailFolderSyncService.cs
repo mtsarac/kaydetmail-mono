@@ -479,7 +479,7 @@ public sealed class MailFolderSyncService(
                 return null;
             }
 
-            if (summary.Size > (ulong)operationSettings.Current.Limits.MaxMessageBytes)
+            if (summary.Size > operationSettings.Current.Limits.MaxMessageBytes)
             {
                 logger.LogWarning("Skipped an oversized message ({Size} bytes).", summary.Size);
                 await SkipAndAdvanceAsync(state, folderId, uid.Id, "oversized", "Message exceeds MaxMessageBytes.",

@@ -30,7 +30,7 @@ public sealed class MailKitMailTransport(
             {
                 try
                 {
-                    await client.SendAsync(message, ct);
+                    await client.SendAsync(ReceiptSendRequest.Create(message), ct);
                 }
                 catch (OperationCanceledException)
                 {
