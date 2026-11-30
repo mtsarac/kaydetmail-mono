@@ -42,7 +42,7 @@ public sealed class MailQuotaService(
 
     internal static async Task<MailQuota?> ReadAsync(ImapClient imap, CancellationToken cancellationToken)
     {
-        if (!imap.Capabilities.HasFlag(ImapCapabilities.Quota)) return null;
+        if (!imap.Capabilities.Contains(ImapCapability.Quota)) return null;
 
         FolderQuota quota;
         try

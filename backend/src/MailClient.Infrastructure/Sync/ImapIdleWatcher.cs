@@ -203,7 +203,7 @@ public sealed class ImapIdleWatcher(
         TimeSpan renewal,
         CancellationToken cancellationToken)
     {
-        if (!client.Capabilities.HasFlag(ImapCapabilities.Idle))
+        if (!client.Capabilities.Contains(ImapCapability.Idle))
             return false;
         var inbox = client.Inbox;
         await inbox.OpenAsync(FolderAccess.ReadOnly, cancellationToken);
