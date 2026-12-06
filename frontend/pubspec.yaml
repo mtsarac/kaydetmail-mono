@@ -76,7 +76,7 @@ dependencies:
   enough_mail_plus: ^2.3.0
   basic_utils: ^5.8.2
   workmanager: ^0.10.10
-  material_ui: ^1.11.1
+  material_ui: ^1.12.0
   cupertino_ui: ^1.1.7
 dev_dependencies:
   flutter_test:
