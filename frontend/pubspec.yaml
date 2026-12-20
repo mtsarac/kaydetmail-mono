@@ -59,7 +59,7 @@ dependencies:
   home_widget: ^0.10.0
   pdf: ^3.13.1
   printing: ^5.15.1
-  url_launcher: ^6.3.2
+  url_launcher: ^6.3.3
   html: ^0.15.4
   firebase_crashlytics: ^6.1.0
   firebase_performance: ^0.12.2
