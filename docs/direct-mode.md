@@ -98,8 +98,9 @@ assembled from its endpoint groups.
 * **Server-side search for non-ASCII text.** IMAP `SEARCH` needs `CHARSET
   UTF-8`; the client library quotes strings as they are, so such searches stay
   on the device (which folds Turkish letters: `İ ı I i` are one letter, `ş` = `s`).
-* **S/MIME and PGP** are detected and shown; signatures are reported as "could
-  not be verified".
+* **S/MIME and PGP** are detected and shown. S/MIME verification runs on the
+  backend; in direct mode signatures are reported as "could not be verified".
+  OpenPGP verification and decryption are not supported.
 * **Gmail and Outlook.com** refuse the account password for IMAP/SMTP; the user
   needs an app password. XOAUTH2 is not implemented.
 * **CONDSTORE / QRESYNC** are implemented against the in-memory server but off
