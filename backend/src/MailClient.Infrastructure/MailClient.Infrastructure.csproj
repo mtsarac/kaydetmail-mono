@@ -6,11 +6,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.S3" Version="4.1.4" />
+    <PackageReference Include="AWSSDK.S3" Version="4.1.100.2" />
     <PackageReference Include="DnsClient" Version="1.8.0" />
     <PackageReference Include="FirebaseAdmin" Version="3.7.1" />
-    <PackageReference Include="HtmlSanitizer" Version="11.0.75" />
-    <PackageReference Include="MailKit" Version="5.0.0" />
+    <PackageReference Include="HtmlSanitizer" Version="11.0.90" />
+    <PackageReference Include="MailKit" Version="5.1.1" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.Extensions" Version="11.0.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
