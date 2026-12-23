@@ -4,10 +4,16 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    groups:
+      pub-minor-patch:
+        update-types: [minor, patch]
   - package-ecosystem: nuget
     directory: /backend
     schedule:
       interval: weekly
+    groups:
+      nuget-minor-patch:
+        update-types: [minor, patch]
     ignore:
       - dependency-name: "Microsoft.AspNetCore.*"
         update-types: ["version-update:semver-major"]
@@ -25,3 +31,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions-minor-patch:
+        update-types: [minor, patch]
