@@ -45,7 +45,7 @@ Details, layers and test setup: [`docs/direct-mode.md`](docs/direct-mode.md) and
 
 ## How sync works
 
-One diagram for both modes. In backend mode, background sync pulls each account's folders over IMAP into PostgreSQL, and the app reads that copy through the API. `POST /api/folders/{id}/sync` only requests an immediate sync. In direct mode, the app talks to the mail server itself and keeps the encrypted on-device store in step. In both modes a user change reaches the mail server first, and the local copy is updated only after the server accepts it.
+One diagram for both modes. In backend mode, background sync pulls each account's folders over IMAP into PostgreSQL, and the app reads that copy through the API. `POST /api/folders/{id}/sync` only requests an immediate sync. In direct mode, the app talks to the mail server itself and keeps the encrypted on-device store in step. In both modes a user change reaches the mail server first, and the local copy is updated only after the server accepts it; a move or label change still appears in the list at once and is restored if the server refuses it.
 
 ```mermaid
 flowchart LR
@@ -59,7 +59,8 @@ flowchart LR
     api -->|"after success"| dbA
     mailA -.->|"new mail"| bgA
     bgA -->|"store"| dbA
-    dbA -->|"push, cached mail"| app
+    dbA -->|"cached mail"| api
+    api -->|"push"| app
   end
   subgraph directMode["Direct mode"]
     syncB["Direct sync"]

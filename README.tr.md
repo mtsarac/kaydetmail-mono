@@ -45,7 +45,7 @@ Katmanlar, ayrıntılar ve test düzeni için: [`docs/direct-mode.md`](docs/dire
 
 ## Eşitleme nasıl çalışır
 
-Aşağıdaki şema iki modu birlikte gösterir. Sunucu modunda arka plan eşitleme, her hesabın klasörlerini IMAP üzerinden PostgreSQL'e aktarır ve uygulama bu kopyayı API üzerinden okur. `POST /api/folders/{id}/sync` yalnızca hemen eşitleme ister. Doğrudan modda uygulama posta sunucusuyla kendisi konuşur ve cihazdaki şifreli depoyu güncel tutar. Her iki modda da kullanıcı değişikliği önce posta sunucusuna gider, yerel kopya ancak sunucu kabul ettikten sonra güncellenir.
+Aşağıdaki şema iki modu birlikte gösterir. Sunucu modunda arka plan eşitleme, her hesabın klasörlerini IMAP üzerinden PostgreSQL'e aktarır ve uygulama bu kopyayı API üzerinden okur. `POST /api/folders/{id}/sync` yalnızca hemen eşitleme ister. Doğrudan modda uygulama posta sunucusuyla kendisi konuşur ve cihazdaki şifreli depoyu güncel tutar. Her iki modda da kullanıcı değişikliği önce posta sunucusuna gider, yerel kopya ancak sunucu kabul ettikten sonra güncellenir; yine de taşıma veya etiket değişikliği listede hemen görünür ve sunucu reddederse geri alınır.
 
 ```mermaid
 flowchart LR
@@ -59,7 +59,8 @@ flowchart LR
     api -->|"sunucu onayladıktan sonra"| dbA
     mailA -.->|"yeni posta"| bgA
     bgA -->|"kaydet"| dbA
-    dbA -->|"push, önbellekteki posta"| app
+    dbA -->|"önbellekteki posta"| api
+    api -->|"push"| app
   end
   subgraph directMode["Doğrudan mod"]
     syncB["Doğrudan eşitleme"]
