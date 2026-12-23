@@ -11,13 +11,13 @@ Kaydetmail, IMAP/SMTP posta kutuları için Türkçe arayüzlü, çok hesap dest
 ## Özellikler
 
 - Çok hesaplı gelen kutusu, birleşik gelen kutusu görünümü, standart klasörler, iç içe özel klasörler ve renkli etiketler.
-- Okuma ve konuşma görünümü; yanıtla, tümünü yanıtla ve ilet; ekli ileti yazma, taslaklar, şablonlar, hazır metinler ve birden çok imza.
+- Okuma ve konuşma görünümü; yanıtla, tümünü yanıtla ve ilet; ek dosyalı ileti yazma, taslaklar, şablonlar, hazır metinler ve birden çok imza.
 - Hesap, klasör ve etiket filtreleriyle arama; önbellekteki postada yerel arama.
-- Zamanlanmış gönderim, gönderimi geri alma ve teslim durumu belirsiz bir iletiyi asla yeniden göndermeyen giden kutusu.
+- Zamanlanmış gönderim, gönderimi geri alma ve teslim edildiği belirsiz bir iletiyi asla yeniden göndermeyen giden kutusu.
 - Şifreli çevrimdışı önbellek: bağlantı olmadan posta okunur, bekleyen değişiklikler sonra eşitlenir.
-- Yeni posta bildirimleri: sunucu hesaplarında FCM push, doğrudan hesaplarda yerel bildirim.
-- Sunucu hesaplarında cihaz oturumlarını listeleme ve uzaktan iptal etme.
-- Android, iOS ve Linux masaüstü derlemeleri (bkz. `frontend/README.md`).
+- Yeni posta bildirimleri: Android'de sunucu hesapları için FCM push (iOS APNs kurulumu henüz yok), doğrudan hesaplarda yerel bildirim.
+- Sunucu hesaplarında cihaz oturumlarını listeleme ve uzaktan kapatma.
+- Android, iOS ve Linux masaüstü derlemeleri (bkz. [`frontend/README.md`](frontend/README.md)).
 
 ## Hesap bağlamanın iki yolu
 
@@ -25,55 +25,57 @@ Hesabın bağlanma şekli hesap eklenirken seçilir ve sonradan değişmez. Değ
 
 | | Sunucu modu | Doğrudan mod |
 |---|---|---|
-| Konuştuğu yer | Kaydetmail API | kendi IMAP/SMTP sunucularınız |
+| Bağlandığı yer | Kaydetmail API | kendi IMAP/SMTP sunucularınız |
 | Posta nerede saklanır | sunucuda, cihazda önbellek | yalnız cihazda (şifreli SQLite) |
-| Yeni posta bildirimi | sunucudan FCM push | uygulama açıkken, ayrıca Android arka plan kontrolü |
-| Zamanlanmış gönderim | sunucu saati, uygulama kapalıyken de gönderilir | bu cihaz: uygulama çalışırken ya da Android arka plan kontrolünde |
-| Sabitleme, etiket, kişi, şablon, imza | sunucuda, hesapla birlikte taşınır | yalnız bu cihazda |
+| Yeni posta bildirimi | sunucudan FCM push (Android; iOS APNs kurulumu yok) | uygulama açıkken, ayrıca Android'de arka plan kontrolü |
+| Zamanlanmış gönderim | sunucu gönderir, uygulama kapalı olsa da | bu cihaz: uygulama çalışırken ya da Android arka plan kontrolünde |
+| Sabitleme, etiket, kişi, şablon, imza | sunucuda tutulur, hesapla birlikte taşınır | yalnız bu cihazda |
 | Cihaz oturumları | listelenir ve iptal edilebilir | yok |
 
 Bilinen sınırlar:
 
+- Sunucu hesaplarında iOS push (APNs) henüz kurulmadı. Bkz. [`frontend/README.md`](frontend/README.md).
 - Doğrudan hesaplarda iOS için henüz arka plan kontrolü yok; yeni posta yalnızca uygulama açıkken fark edilir.
 - Doğrudan modda iOS'ta zamanlanmış gönderim, uygulama yeniden açılana kadar bekler; Android'de düzenli arka plan kontrolünde gönderilir.
-- Doğrudan modda Gmail ve Outlook.com, IMAP/SMTP için uygulama şifresi ister. XOAUTH2 uygulanmadı.
-- İmzalı ve şifreli biçimler algılanıp gösterilir. S/MIME imzaları özgün MIME üzerinden doğrulanabilir; OpenPGP doğrulama ve şifre çözme desteklenmez.
+- Doğrudan modda Gmail ve Outlook.com, IMAP/SMTP için uygulama şifresi ister. XOAUTH2 henüz desteklenmiyor.
+- S/MIME doğrulaması yalnızca sunucu modunda vardır: doğrudan modda imza doğrulanamaz olarak gösterilir. OpenPGP doğrulama ve şifre çözme desteklenmez.
 - Doğrudan modda ASCII dışı metin için IMAP araması yapılamaz; bu aramalar cihazda çalışır.
 
 Katmanlar, ayrıntılar ve test düzeni için: [`docs/direct-mode.md`](docs/direct-mode.md) ve [`docs/adr/0001-direct-mail-engine.md`](docs/adr/0001-direct-mail-engine.md).
 
 ## Eşitleme nasıl çalışır
 
-Her iki mod için tek şema. Sunucu modunda uygulama API'ye sorar; API klasör eşitlemesini kuyruğa alır ve posta sunucusuyla konuşur. Doğrudan modda uygulama posta sunucusuyla kendisi konuşur ve yerel depoyu güncel tutar.
+Aşağıdaki şema iki modu birlikte gösterir. Sunucu modunda arka plan eşitleme, her hesabın klasörlerini IMAP üzerinden PostgreSQL'e aktarır ve uygulama bu kopyayı API üzerinden okur. `POST /api/folders/{id}/sync` yalnızca hemen eşitleme ister. Doğrudan modda uygulama posta sunucusuyla kendisi konuşur ve cihazdaki şifreli depoyu güncel tutar. Her iki modda da kullanıcı değişikliği önce posta sunucusuna gider, yerel kopya ancak sunucu kabul ettikten sonra güncellenir.
 
 ```mermaid
 flowchart LR
-  subgraph backendMode["Backend mode"]
-    appA["Flutter app"] -->|"POST /api/folders/{id}/sync"| api["Kaydetmail API"]
-    api --> coordinator["SyncCoordinator"]
-    coordinator --> executor["NewMailSyncExecutor"]
-    executor --> folderSync["MailFolderSyncService"]
-    folderSync <--> mailA[("Mail server (IMAP/SMTP)")]
-    folderSync --> db[("PostgreSQL")]
-    db -->|"cached mail"| api
-    executor --> notifier["NewMailNotifier"]
-    notifier --> push["FCM push"]
-    push --> appA
-    scheduler["MailSyncService / ImapIdleWatcher"] --> coordinator
+  app["Uygulama"]
+  subgraph backendMode["Sunucu modu"]
+    api["Kaydetmail API"]
+    mailA[("Posta sunucusu")]
+    dbA[("PostgreSQL")]
+    bgA["Arka plan eşitleme"]
+    api <-->|"IMAP / SMTP"| mailA
+    api -->|"sunucu onayladıktan sonra"| dbA
+    mailA -.->|"yeni posta"| bgA
+    bgA -->|"kaydet"| dbA
+    dbA -->|"push, önbellekteki posta"| app
   end
-  subgraph directMode["Direct mode"]
-    appB["Flutter app"] --> repository["MailRepository"]
-    repository --> gateway["DirectMailGateway"]
-    gateway --> engine["SyncEngine"]
-    engine <--> mailB[("Mail server (IMAP/SMTP)")]
-    engine --> store[("Encrypted SQLite")]
-    background["Android WorkManager"] --> gateway
+  subgraph directMode["Doğrudan mod"]
+    syncB["Doğrudan eşitleme"]
+    mailB[("Posta sunucusu")]
+    storeB[("Cihazdaki şifreli depo")]
+    syncB <-->|"IMAP / SMTP"| mailB
+    syncB -->|"sunucu onayladıktan sonra"| storeB
+    storeB -->|"önbellekteki posta"| app
   end
+  app -->|"kullanıcı değişikliği"| api
+  app -->|"kullanıcı değişikliği"| syncB
 ```
 
 ## Hızlı başlangıç
 
-Backend (PostgreSQL, GreenMail, migration'lar ve 8080 portunda API):
+Backend (PostgreSQL, GreenMail, migration'lar ve 8080 portundaki API):
 
 ```bash
 cd backend
@@ -81,23 +83,23 @@ cp .env.example .env        # Jwt__Key en az 32 karakter olsun
 docker compose up --build
 ```
 
-Docker kullanmadan: `backend/docs/tr/development.md`.
+Docker kullanmadan: [`backend/docs/tr/development.md`](backend/docs/tr/development.md).
 
 Flutter uygulaması:
 
 ```bash
 cd frontend
 flutter pub get
-flutter run                 # yapılandırılmış backend'e karşı
+flutter run                 # ayarlardaki backend'e bağlanır
 ```
 
-Android emülatöründe yerelde çalışan API'ye bağlanmak için, backend'in kullandığı portla adresi değiştirin (Compose yığınında `8080`):
+Android emülatöründen yerelde çalışan API'ye bağlanmak için adresi backend'in kullandığı porta göre değiştirin (Compose yığınında `8080`):
 
 ```bash
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
 ```
 
-Linux masaüstü derlemesi ve gereken sistem paketleri `frontend/README.md` içinde anlatılır.
+Linux masaüstü derlemesi ve gereken sistem paketleri [`frontend/README.md`](frontend/README.md) içinde anlatılır.
 
 ## Dokümanlar
 
@@ -109,4 +111,4 @@ Linux masaüstü derlemesi ve gereken sistem paketleri `frontend/README.md` içi
 
 ## Katkı, güvenlik ve lisans
 
-Katkılar açıktır: [`CONTRIBUTING.md`](CONTRIBUTING.md) dosyasını okuyup `main` dalına pull request açın. Güvenlik açıklarını [`SECURITY.md`](SECURITY.md) içinde anlatıldığı gibi gizli olarak bildirin, herkese açık issue açmayın. Proje GNU AGPL-3.0 ile lisanslanmıştır, bkz. [`LICENSE`](LICENSE).
+Katkı için: [`CONTRIBUTING.md`](CONTRIBUTING.md) dosyasını okuyup `main` dalına pull request açın. Güvenlik açıklarını [`SECURITY.md`](SECURITY.md) içinde anlatıldığı gibi özel olarak bildirin, herkese açık issue açmayın. Proje GNU AGPL-3.0 ile lisanslanmıştır, bkz. [`LICENSE`](LICENSE).
